@@ -56,6 +56,8 @@ class Molyhu(Source):
     version = (0, 0, 0)
     minimum_calibre_version = (5, 0, 0)
 
+    can_get_multiple_covers = True
+
     MOLY_ID_KEY = moly_hu.MOLY_ID_KEY
 
     # Capabilities
@@ -80,6 +82,7 @@ class Molyhu(Source):
 
     # Options
     KEY_MAX_BOOKS = "max_books"
+    KEY_MAX_COVERS = "max_covers"
     KEY_REMOVE_PARAGRAPH_SPACING = "remove_paragraph_spacing"
     KEY_SORT_BY_RESULT_SEQUENCE = "sort_by_result_sequence"
 
@@ -92,6 +95,13 @@ class Molyhu(Source):
             desc=_(
                 "The maximum number of books to process from the moly.hu search result"
             ),
+        ),
+        Option(
+            name=KEY_MAX_COVERS,
+            type_="number",
+            default=5,
+            label=_("Maximum number of covers to get"),
+            desc=_("The maximum number of covers to process for the chosen book"),
         ),
         Option(
             name=KEY_REMOVE_PARAGRAPH_SPACING,
@@ -134,6 +144,7 @@ class Molyhu(Source):
         for search_term in search_terms:
             if len(ordered_books) >= max_books:
                 break
+
             if abort.is_set():
                 log.info("Abort request received, returning.")
                 return
@@ -160,7 +171,7 @@ class Molyhu(Source):
             b_id = book.moly_id()
             if b_id:
                 if covers := book.cover_urls():
-                    self.cache_identifier_to_cover_url(b_id, covers[0])
+                    self.cache_identifier_to_cover_url(b_id, covers)
                 if isbn := book.isbn():
                     self.cache_isbn_to_identifier(isbn, b_id)
 
@@ -251,17 +262,27 @@ class Molyhu(Source):
                 ) is not None:
                     break
 
-        if cached_url is None:
+        if cached_url is None or len(cached_url) == 0:
             log.info("No cover found")
             return
 
         if abort.is_set():
             return
 
-        log("Downloading cover from:", cached_url)
+        log("Downloading cover(s) from:", cached_url)
         try:
-            cdata = self.browser.open_novisit(cached_url, timeout=timeout).read()
-            result_queue.put((self, cdata))
+            self.download_multiple_covers(
+                title,
+                authors,
+                cached_url,
+                get_best_cover,
+                timeout,
+                result_queue,
+                abort,
+                log,
+                prefs_name=self.KEY_MAX_COVERS,
+            )
+
         except Exception:
             log.exception("Failed to download cover from:", cached_url)
 

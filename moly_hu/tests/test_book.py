@@ -1,7 +1,7 @@
 from moly_hu.moly_hu import Book
 
 
-def test_book_with_empty_input():
+def test_with_empty_input():
     book = Book({})
 
     assert book.authors() == None
@@ -17,19 +17,50 @@ def test_book_with_empty_input():
     assert book.description() == None
 
 
-def test_book_with_1_author():
+def test_1_author():
     book = Book({"author": "John Green"})
 
     assert book.authors() == ["John Green"]
 
 
-def test_book_with_2_hyphenated_authors():
+def test_2_hyphenated_authors():
     book = Book({"author": "Neil Gaiman - Terry Pratchett"})
 
     assert book.authors() == ["Neil Gaiman", "Terry Pratchett"]
 
 
-def test_book_with_3_hyphenated_authors():
+def test_3_hyphenated_authors():
     book = Book({"author": "John Green - Maureen Johnson - Lauren Myracle"})
 
     assert book.authors() == ["John Green", "Maureen Johnson", "Lauren Myracle"]
+
+
+def test_duplicate_cover_image():
+    book = Book(
+        {
+            "cover": [
+                "https://assets.moly.hu/system/covers/big/covers_788383.jpg",
+                "https://assets.moly.hu/system/covers/big/covers_788383.jpg",
+            ],
+        }
+    )
+
+    assert book.cover_urls() == [
+        "https://assets.moly.hu/system/covers/big/covers_788383.jpg"
+    ]
+
+
+def test_cover_image():
+    book = Book(
+        {
+            "cover": [
+                "https://assets.moly.hu/system/covers/big/covers_787196.jpg",
+                "https://assets.moly.hu/system/covers/big/covers_350404.jpg",
+            ],
+        }
+    )
+
+    assert book.cover_urls() == [
+        "https://assets.moly.hu/system/covers/big/covers_787196.jpg",
+        "https://assets.moly.hu/system/covers/big/covers_350404.jpg",
+    ]

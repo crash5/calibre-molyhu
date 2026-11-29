@@ -48,7 +48,6 @@ def test_search_order_if_everything_available():
     }
 
     expected = [
-        "raymond-e-feist-az-erzoszivu-magus",
         "9637519416",
         "Raymond E. Feist Az ​érzőszívű mágus",
         "Az ​érzőszívű mágus",

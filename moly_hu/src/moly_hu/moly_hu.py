@@ -38,8 +38,6 @@ LANG_MAP = {
 
 def generate_search_terms(title, authors, identifiers):
     search_terms = []
-    if moly_id := identifiers.get(MOLY_ID_KEY):
-        search_terms.append(moly_id)
     if isbn := identifiers.get("isbn"):
         search_terms.append(isbn)
     if authors and title:
@@ -158,7 +156,8 @@ class Book:
                 urls.append(url)
             elif url.startswith("/"):
                 urls.append(f"{DOMAIN}{url}")
-        return urls or None
+
+        return list(dict.fromkeys(urls)) if urls else None
 
     def tags(self):
         return _flatten_strings(self._data.get("tags")) or None
