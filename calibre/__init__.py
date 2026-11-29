@@ -5,7 +5,11 @@ import calibre_plugins.moly_hu_reloaded.moly_hu as moly_hu
 
 from calibre.ebooks.metadata import check_isbn
 from calibre.ebooks.metadata.book.base import Metadata
-from calibre.ebooks.metadata.sources.base import Option, Source
+from calibre.ebooks.metadata.sources.base import (
+    InternalMetadataCompareKeyGen,
+    Option,
+    Source,
+)
 
 
 def book_to_metadata(
@@ -77,6 +81,8 @@ class Molyhu(Source):
     # Options
     KEY_MAX_BOOKS = "max_books"
     KEY_REMOVE_PARAGRAPH_SPACING = "remove_paragraph_spacing"
+    KEY_SORT_BY_RESULT_SEQUENCE = "sort_by_result_sequence"
+
     options = (
         Option(
             name=KEY_MAX_BOOKS,
@@ -94,6 +100,15 @@ class Molyhu(Source):
             label=_("Remove paragraph spacing in comments field"),
             desc=_(
                 'Remove additional empty space between paragraphs ("double line breaks")'
+            ),
+        ),
+        Option(
+            name=KEY_SORT_BY_RESULT_SEQUENCE,
+            type_="bool",
+            default=False,
+            label=_("Show books in the order they appeared in moly.hu's search result"),
+            desc=_(
+                "Calibre's default sort engine consider a lot of things before sorting, with this option we sort by the appearance on moly.hu's search result only"
             ),
         ),
     )
@@ -249,3 +264,17 @@ class Molyhu(Source):
             result_queue.put((self, cdata))
         except Exception:
             log.exception("Failed to download cover from:", cached_url)
+
+    def identify_results_keygen(self, title=None, authors=None, identifiers=None):
+        if identifiers is None:
+            identifiers = {}
+
+        def keygen(metadata):
+            if bool(self.prefs.get(self.KEY_SORT_BY_RESULT_SEQUENCE)):
+                return getattr(metadata, "source_relevance", 0)
+            else:
+                return InternalMetadataCompareKeyGen(
+                    metadata, self, title, authors, identifiers
+                )
+
+        return keygen
