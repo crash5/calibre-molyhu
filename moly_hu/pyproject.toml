@@ -38,8 +38,6 @@ addopts = [
     "--strict-markers",
     "--showlocals",
     "--quiet",
-    "-r A",
-    "--import-mode=importlib"
+    "-r A"
 ]
 testpaths = ["moly_hu/tests"]
-
