@@ -17,6 +17,12 @@ def test_book_with_empty_input():
     assert book.description() == None
 
 
+def test_book_with_1_author():
+    book = Book({"author": "John Green"})
+
+    assert book.authors() == ["John Green"]
+
+
 def test_book_with_2_hyphenated_authors():
     book = Book({"author": "Neil Gaiman - Terry Pratchett"})
 
@@ -27,8 +33,3 @@ def test_book_with_3_hyphenated_authors():
     book = Book({"author": "John Green - Maureen Johnson - Lauren Myracle"})
 
     assert book.authors() == ["John Green", "Maureen Johnson", "Lauren Myracle"]
-
-def test_book_with_1_author():
-    book = Book({"author": "John Green"})
-
-    assert book.authors() == ["John Green"]
