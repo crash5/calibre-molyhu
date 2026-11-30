@@ -42,7 +42,8 @@ def book_to_metadata(
     metadata.rating = book.rating()
 
     if series := book.series():
-        metadata.series, metadata.series_index = series[0], series[1]
+        metadata.series = series
+        metadata.series_index = book.series_index()
 
     return metadata
 

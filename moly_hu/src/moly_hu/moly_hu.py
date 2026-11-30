@@ -96,7 +96,7 @@ class Book:
         authors = self.authors()
         author = authors[0] if authors else "Unknown"
         series_info = self.series()
-        series = f" [{series_info[0]} / {series_info[1]}]" if series_info else ""
+        series = f" [{series_info} / {self.series_index()}]" if series_info else ""
         return f"{author}: {self.title()}{series} ({self.publisher()}, {self.publication_date()}, {self.isbn()}, {self.moly_id()})"
 
     def moly_id(self):
@@ -124,13 +124,6 @@ class Book:
 
     def series_index(self):
         # null, string(int), float
-        pass
-
-    def series(self):
-        # null, string
-        series_name = self._data.get("series")
-        if not series_name:
-            return None
         series_index = self._data.get("series_index")
         try:
             index_val = float(series_index) if series_index is not None else 1.0
@@ -138,7 +131,17 @@ class Book:
                 index_val = int(index_val)
         except (ValueError, TypeError):
             index_val = 1
-        return [str(series_name), index_val]
+
+        return series_index
+
+    def series(self):
+        # null, string
+        series_name = self._data.get("series")
+
+        if not series_name:
+            return None
+
+        return str(series_name)
 
     def publisher(self):
         # list: list(string)-same value multiple times

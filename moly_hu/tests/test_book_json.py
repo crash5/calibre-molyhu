@@ -15,7 +15,8 @@ def test_raymond_feist_erzoszivu_magus():
 
     assert book.authors() == ["Raymond E. Feist"]
     assert book.title() == "Az érzőszívű mágus"
-    assert book.series() == ["A Résháború", 1]
+    assert book.series() == "A Résháború"
+    assert book.series_index() == 1
     assert book.publisher() == "Unikornis"
     assert book.publication_date() == 1991
     assert book.isbn() == "9637519416"

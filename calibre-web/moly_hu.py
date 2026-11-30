@@ -25,8 +25,8 @@ def book_to_metadata(
         metadata.cover = covers[0]
     metadata.description = book.description() or ""
     if book.series():
-        metadata.series = book.series()[0]
-        metadata.series_index = book.series()[1]
+        metadata.series = book.series()
+        metadata.series_index = book.series_index()
     metadata.identifiers[source_info.id] = book.moly_id()
     if book.isbn():
         metadata.identifiers["isbn"] = book.isbn()
