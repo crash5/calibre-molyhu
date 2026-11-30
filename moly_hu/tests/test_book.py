@@ -70,3 +70,16 @@ def test_cover_image():
         "https://assets.moly.hu/system/covers/big/covers_787196.jpg",
         "https://assets.moly.hu/system/covers/big/covers_350404.jpg",
     ]
+
+
+def test_null_cover_image():
+    book = Book(
+        {
+            "cover": [
+                None,
+                None,
+            ],
+        }
+    )
+
+    assert book.cover_urls() == None
