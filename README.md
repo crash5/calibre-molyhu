@@ -59,3 +59,5 @@ VSCode code completion (calibre and calibre-web is one level up in directory tre
     ],
 }
 ```
+
+List every key and value from books .json: `jq -n 'reduce (inputs[] | to_entries[]) as $item ({}; .[$item.key] += [$item.value] | .[$item.key] |= unique)' *.json`
