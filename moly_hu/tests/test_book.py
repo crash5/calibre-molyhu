@@ -35,6 +35,12 @@ def test_3_hyphenated_authors():
     assert book.authors() == ["John Green", "Maureen Johnson", "Lauren Myracle"]
 
 
+def test_author_list_with_3():
+    book = Book({"author": ["John Green", "Maureen Johnson", "Lauren Myracle"]})
+
+    assert book.authors() == ["John Green", "Maureen Johnson", "Lauren Myracle"]
+
+
 def test_duplicate_cover_image():
     book = Book(
         {

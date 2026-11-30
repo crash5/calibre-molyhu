@@ -100,10 +100,12 @@ class Book:
         return f"{author}: {self.title()}{series} ({self.publisher()}, {self.publication_date()}, {self.isbn()}, {self.moly_id()})"
 
     def moly_id(self):
+        # int
         book_id = self._data.get("id")
         return str(book_id) if book_id is not None else None
 
     def authors(self):
+        # string: empty, one author, multiple author separated by hyphen
         raw_author = self._data.get("author")
         if not raw_author:
             return None
@@ -116,10 +118,16 @@ class Book:
         return authors or None
 
     def title(self):
+        # string
         title = self._data.get("title")
         return str(title) if title else None
 
+    def series_index(self):
+        # null, string(int), float
+        pass
+
     def series(self):
+        # null, string
         series_name = self._data.get("series")
         if not series_name:
             return None
@@ -133,16 +141,19 @@ class Book:
         return [str(series_name), index_val]
 
     def publisher(self):
+        # list: list(string)-same value multiple times
         publishers = _flatten_strings(self._data.get("publisher"))
         return publishers[0] if publishers else None
 
     def publication_date(self):
+        # list: string(Y-m-d), int(year)
         for date_val in _flatten_strings(self._data.get("pubdate")):
             if match := YEAR_RE.search(date_val):
                 return int(match.group(1))
         return None
 
     def isbn(self):
+        # list: empty string, string(int)
         for isbn_val in _flatten_strings(self._data.get("isbn")):
             clean = isbn_val.replace("-", "")
             if match := ISBN_RE.search(clean):
@@ -150,6 +161,7 @@ class Book:
         return None
 
     def cover_urls(self):
+        # list: null, string
         urls = []
         for url in _flatten_strings(self._data.get("cover")):
             if url.startswith("http"):
@@ -160,9 +172,11 @@ class Book:
         return list(dict.fromkeys(urls)) if urls else None
 
     def tags(self):
+        # list: string
         return _flatten_strings(self._data.get("tags")) or None
 
     def rating(self):
+        # float
         raw_rating = self._data.get("rating")
         if raw_rating is None:
             return None
@@ -173,6 +187,7 @@ class Book:
             return None
 
     def languages(self):
+        # list: string
         langs = []
         for lang in _flatten_strings(self._data.get("languages")):
             code = self._translateLanguageToCode(lang)
@@ -191,5 +206,6 @@ class Book:
         return LANG_MAP.get(displayLang.lower()) if displayLang else None
 
     def description(self):
+        # string: string, empty string
         desc = self._data.get("description") or self._data.get("comments")
         return str(desc) if desc else None
